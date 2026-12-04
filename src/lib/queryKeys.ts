@@ -5,6 +5,8 @@ export const queryKeys = {
   payments: (userId: string) => ['payments', userId] as const,
   receipts: (userId: string) => ['receipts', userId] as const,
   issuer: (userId: string) => ['issuer', userId] as const,
+  automation: (userId: string) => ['automation', userId] as const,
+  automationRuns: (userId: string) => ['automation-runs', userId] as const,
 } as const
 
 export const mutationKeys = {
@@ -16,6 +18,7 @@ export const mutationKeys = {
   deletePeriod: ['periods', 'delete'] as const,
   addPayment: ['payments', 'add'] as const,
   updatePaymentPeriod: ['payments', 'period'] as const,
+  updatePayment: ['payments', 'update'] as const,
   deletePayment: ['payments', 'delete'] as const,
   saveIssuer: ['issuer', 'save'] as const,
 } as const

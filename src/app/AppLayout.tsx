@@ -9,15 +9,30 @@ interface AppLayoutProps {
   title: string
   subtitle: string
   showBack?: boolean
+  backTo?: string
+  backLabel?: string
+  action?: ReactNode
   children: ReactNode
 }
 
 /** Cabecera comun + contenedor central. El estado de sincronizacion vive aqui. */
-export function AppLayout({ title, subtitle, showBack = false, children }: AppLayoutProps) {
+export function AppLayout({
+  title,
+  subtitle,
+  showBack = false,
+  backTo,
+  backLabel,
+  action,
+  children,
+}: AppLayoutProps) {
   const { user, signOut } = useAuth()
   const online = useOnlineStatus()
   const realtime = useRealtimeSync(user?.id)
-  const pendingMutations = useIsMutating()
+  // Solo cuentan los cambios que quedan en cola para el servidor (los registrados con
+  // llave). La verificacion silenciosa de periodos al abrir no es un cambio del usuario.
+  const pendingMutations = useIsMutating({
+    predicate: (mutation) => mutation.options.mutationKey !== undefined,
+  })
 
   return (
     <>
@@ -30,8 +45,11 @@ export function AppLayout({ title, subtitle, showBack = false, children }: AppLa
         pendingMutations={pendingMutations}
         onSignOut={() => void signOut()}
         showBack={showBack}
+        {...(backTo !== undefined ? { backTo } : {})}
+        {...(backLabel !== undefined ? { backLabel } : {})}
+        {...(action !== undefined ? { action } : {})}
       />
-      <main className="wrap">{children}</main>
+      <main className="wrap wrap--nav">{children}</main>
     </>
   )
 }

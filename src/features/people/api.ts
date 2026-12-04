@@ -3,7 +3,7 @@ import type { NewPerson, Person } from '@/types/domain'
 import type { Database, PersonRow } from '@/types/database'
 
 const COLUMNS =
-  'id, user_id, name, concept, notes, default_target_amount, archived, created_at, updated_at'
+  'id, user_id, name, concept, notes, default_target_amount, auto_period, phone, archived, created_at, updated_at'
 
 function toPerson(row: PersonRow): Person {
   return {
@@ -12,6 +12,8 @@ function toPerson(row: PersonRow): Person {
     concept: row.concept,
     notes: row.notes,
     archived: row.archived,
+    autoPeriod: row.auto_period,
+    phone: row.phone,
     defaultTargetAmount:
       row.default_target_amount === null ? null : Number(row.default_target_amount),
     createdAt: row.created_at,
@@ -27,6 +29,8 @@ function toRow(person: NewPerson) {
     concept: concept ? concept : null,
     notes: notes ? notes : null,
     default_target_amount: person.defaultTargetAmount ?? null,
+    auto_period: person.autoPeriod ?? true,
+    phone: person.phone?.trim() || null,
   }
 }
 
@@ -67,6 +71,8 @@ export async function updatePerson(
     patch.default_target_amount = changes.defaultTargetAmount
   }
   if (changes.archived !== undefined) patch.archived = changes.archived
+  if (changes.autoPeriod !== undefined) patch.auto_period = changes.autoPeriod
+  if (changes.phone !== undefined) patch.phone = changes.phone?.trim() || null
 
   const { data, error } = await supabase
     .from('people')

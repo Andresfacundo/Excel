@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCompactRange, formatPeriodRange, money } from './format'
+import { compactMoney, formatCompactRange, formatPeriodRange, money } from './format'
 
 const fecha = (iso: string) => new Date(`${iso}T00:00:00`)
 
@@ -39,5 +39,19 @@ describe('formatCompactRange', () => {
     expect(formatCompactRange(fecha('2026-11-30'), fecha('2026-12-30')).length).toBeLessThanOrEqual(
       20,
     )
+  })
+})
+
+
+describe('compactMoney', () => {
+  it('abrevia miles y millones', () => {
+    expect(compactMoney(800_000)).toBe('800k')
+    expect(compactMoney(1_200_000)).toBe('1,2M')
+    expect(compactMoney(2_000_000)).toBe('2M')
+    expect(compactMoney(950)).toBe('950')
+  })
+
+  it('conserva el signo', () => {
+    expect(compactMoney(-1_500_000)).toBe('-1,5M')
   })
 })

@@ -1,0 +1,222 @@
+.filters {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary-ink);
+  background: var(--primary-soft);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s var(--spring);
+}
+
+.chip:active {
+  transform: scale(0.94);
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.scroller {
+  margin: 0 -6px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 330px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.nameCol {
+  width: 28%;
+}
+
+.monthHead {
+  padding: 4px 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.current {
+  background: var(--primary-soft);
+}
+
+thead .current {
+  color: var(--primary-ink);
+  border-radius: 16px 16px 0 0;
+}
+
+tfoot .current {
+  border-radius: 0 0 16px 16px;
+}
+
+.nameCell {
+  padding: 4px 6px 4px 6px;
+  text-align: left;
+  font-weight: inherit;
+}
+
+.nameLink {
+  display: grid;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellWrap {
+  padding: 3px 2px;
+  text-align: center;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 46px;
+  height: 44px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s var(--spring);
+}
+
+.cell:active {
+  transform: scale(0.9);
+}
+
+.paid {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.partial {
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.overdue {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.upcoming {
+  color: var(--primary-ink);
+  background: var(--card);
+  border: 2px dashed var(--primary);
+}
+
+.none {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 2px dotted var(--border);
+}
+
+/* El puntito marca los periodos que se crearon solos el dia 1. */
+.auto::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  content: '';
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.totalLabel {
+  padding: 8px 6px 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.total {
+  padding: 8px 0 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.emptyRow {
+  padding: 18px 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  background: var(--primary);
+  border-radius: 50%;
+}

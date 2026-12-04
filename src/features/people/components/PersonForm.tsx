@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { MoneyField } from '@/components/ui/MoneyField'
@@ -25,7 +26,7 @@ const validators: Validators<Values> = {
   name: (value) => validateName(value),
   concept: (value) => validateConcept(value),
   defaultTargetAmount: (value) =>
-    validateAmount(value, { label: 'El monto sugerido', optional: true }),
+    validateAmount(value, { label: 'El valor mensual', optional: true }),
   notes: (value) => validateNote(value),
 }
 
@@ -54,6 +55,9 @@ interface PersonFormProps {
 }
 
 export function PersonForm({ person, submitLabel, onSubmit, onCancel, onDone }: PersonFormProps) {
+  // Es un booleano, no un texto: vive fuera de `useForm`, que solo guarda cadenas.
+  const [autoPeriod, setAutoPeriod] = useState(person?.autoPeriod ?? true)
+
   const form = useForm<Values>({
     initialValues: person ? valuesFrom(person) : emptyValues(),
     validators,
@@ -64,6 +68,7 @@ export function PersonForm({ person, submitLabel, onSubmit, onCancel, onDone }: 
         notes: values.notes,
         defaultTargetAmount:
           values.defaultTargetAmount.trim() === '' ? null : Number(values.defaultTargetAmount),
+        autoPeriod,
       })
       onDone?.()
     },
@@ -91,11 +96,20 @@ export function PersonForm({ person, submitLabel, onSubmit, onCancel, onDone }: 
       />
 
       <MoneyField
-        label="Monto habitual por periodo (opcional)"
+        label="Valor mensual (opcional)"
         placeholder="2508000"
-        help="Se usa para precargar el objetivo al crear un periodo nuevo."
+        help="Es el valor del periodo que se crea solo cada mes y el que se sugiere al crear uno a mano. Cámbialo cuando suba el año."
         {...form.fieldProps('defaultTargetAmount')}
       />
+
+      <label className={styles.autoRow}>
+        <input
+          type="checkbox"
+          checked={autoPeriod}
+          onChange={(event) => setAutoPeriod(event.target.checked)}
+        />
+        <span>Crear su periodo solo cada mes (el día 1)</span>
+      </label>
 
       <TextArea
         label="Notas (opcional)"

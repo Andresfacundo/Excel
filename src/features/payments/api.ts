@@ -1,6 +1,6 @@
 import { lanzarErrorBd, supabase } from '@/lib/supabase'
-import type { NewPayment, Payment } from '@/types/domain'
-import type { PaymentRow } from '@/types/database'
+import type { NewPayment, Payment, PaymentChanges } from '@/types/domain'
+import type { Database, PaymentRow } from '@/types/database'
 
 const COLUMNS =
   'id, user_id, person_id, paid_on, amount, note, period_id, created_at, updated_at'
@@ -79,6 +79,29 @@ export async function updatePaymentPeriod(
   const { data, error } = await supabase
     .from('payments')
     .update({ period_id: periodId })
+    .eq('id', id)
+    .eq('user_id', userId)
+    .select(COLUMNS)
+    .single()
+
+  if (error) lanzarErrorBd(error)
+  return toPayment(data)
+}
+
+/** Cambia el monto, la fecha o la nota de un pago ya registrado. */
+export async function updatePayment(
+  userId: string,
+  id: string,
+  changes: PaymentChanges,
+): Promise<Payment> {
+  const patch: Database['public']['Tables']['payments']['Update'] = {}
+  if (changes.paidOn !== undefined) patch.paid_on = changes.paidOn
+  if (changes.amount !== undefined) patch.amount = changes.amount
+  if (changes.note !== undefined) patch.note = changes.note?.trim() || null
+
+  const { data, error } = await supabase
+    .from('payments')
+    .update(patch)
     .eq('id', id)
     .eq('user_id', userId)
     .select(COLUMNS)

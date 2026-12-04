@@ -51,7 +51,7 @@
   margin: 0 0 0 4px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--primary-dark);
+  color: var(--primary-ink);
   background: none;
   border: none;
   cursor: pointer;
@@ -68,11 +68,15 @@
 .error {
   color: var(--danger);
   background: var(--danger-bg);
-  border: 1px solid #f6c9c9;
 }
 
 .ok {
   color: var(--success);
   background: var(--success-bg);
-  border: 1px solid #c4e7d1;
+}
+
+.theme {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 16px;
 }

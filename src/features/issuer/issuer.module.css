@@ -9,7 +9,7 @@
 .summary {
   font-size: 14px;
   font-weight: 700;
-  color: var(--primary-dark);
+  color: var(--primary-ink);
   cursor: pointer;
   list-style: none;
 }

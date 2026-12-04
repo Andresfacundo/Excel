@@ -5,6 +5,7 @@ import { TextField } from '@/components/ui/TextField'
 import { useForm } from '@/hooks/useForm'
 import type { Validators } from '@/hooks/useForm'
 import { validateEmail, validatePassword, validatePasswordPresence } from '@/lib/validation'
+import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { useAuth } from './useAuth'
 import styles from './LoginScreen.module.css'
 
@@ -55,6 +56,9 @@ export function LoginScreen() {
 
   return (
     <main className={styles.screen}>
+      <div className={styles.theme}>
+        <ThemeToggle />
+      </div>
       <div className={styles.box}>
         <div className={styles.brand}>
           <img className={styles.logo} src="icon.svg" alt="" width={38} height={38} />

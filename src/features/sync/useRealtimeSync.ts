@@ -33,6 +33,7 @@ export function useRealtimeSync(userId: string | undefined): RealtimeStatus {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'periods', filter }, () => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.periods(userId) })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.automationRuns(userId) })
         // Borrar un periodo deja sus pagos sin asignar.
         void queryClient.invalidateQueries({ queryKey: queryKeys.payments(userId) })
       })

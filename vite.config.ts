@@ -47,8 +47,8 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f2f4f7',
-        theme_color: '#1a73e8',
+        background_color: '#fdf0e6',
+        theme_color: '#6a2fe0',
         icons: [
           { src: 'icon.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },

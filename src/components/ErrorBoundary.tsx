@@ -38,8 +38,8 @@ export class ErrorBoundary extends Component<Props, State> {
           style={{
             padding: '10px 16px',
             fontWeight: 700,
-            color: '#fff',
-            background: '#1a73e8',
+            color: 'var(--on-primary)',
+            background: 'var(--primary)',
             border: 'none',
             borderRadius: 10,
             cursor: 'pointer',
