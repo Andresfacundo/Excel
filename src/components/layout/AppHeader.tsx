@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '@/lib/cx'
 import type { RealtimeStatus } from '@/features/sync/useRealtimeSync'
+import { ThemeToggle } from './ThemeToggle'
 import styles from './AppHeader.module.css'
 
 interface AppHeaderProps {
@@ -12,8 +14,13 @@ interface AppHeaderProps {
   /** Numero de cambios guardados en el dispositivo que aun no llegan al servidor. */
   pendingMutations: number
   onSignOut: () => void
-  /** Si viene, muestra el enlace de regreso a la portada. */
+  /** Si viene, muestra el enlace de regreso. */
   showBack?: boolean
+  /** A donde lleva el regreso. Por defecto, el Inicio. */
+  backTo?: string
+  backLabel?: string
+  /** Un boton extra junto al del tema, por ejemplo el engranaje de ajustes. */
+  action?: ReactNode
 }
 
 function describeSync(
@@ -56,6 +63,9 @@ export function AppHeader({
   pendingMutations,
   onSignOut,
   showBack = false,
+  backTo = '/',
+  backLabel = 'Inicio',
+  action,
 }: AppHeaderProps) {
   const { text, tone } = describeSync(online, realtime, pendingMutations)
 
@@ -63,23 +73,27 @@ export function AppHeader({
     <header className={styles.header}>
       <div className={styles.topRow}>
         {showBack ? (
-          <Link to="/" className={styles.back}>
-            &larr; Personas
+          <Link to={backTo} className={styles.back}>
+            &larr; {backLabel}
           </Link>
         ) : (
           <span aria-hidden="true" />
         )}
 
-        {email && (
-          <button
-            type="button"
-            className={styles.signOut}
-            title={`Sesion de ${email}`}
-            onClick={onSignOut}
-          >
-            Salir
-          </button>
-        )}
+        <div className={styles.topActions}>
+          {action}
+          <ThemeToggle />
+          {email && (
+            <button
+              type="button"
+              className={styles.signOut}
+              title={`Sesion de ${email}`}
+              onClick={onSignOut}
+            >
+              Salir
+            </button>
+          )}
+        </div>
       </div>
 
       <h1 className={styles.title}>{title}</h1>

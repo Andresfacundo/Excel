@@ -16,11 +16,11 @@ import type { StatementInput } from './statementData'
 
 const MARGIN = 14
 const COLORS = {
-  primary: [26, 115, 232] as [number, number, number],
+  primary: [106, 47, 224] as [number, number, number],
   text: [28, 28, 30] as [number, number, number],
   muted: [122, 128, 138] as [number, number, number],
   danger: [220, 38, 38] as [number, number, number],
-  panel: [239, 244, 254] as [number, number, number],
+  panel: [236, 228, 255] as [number, number, number],
 }
 
 /** Convierte una imagen a JPEG para que jsPDF pueda incrustarla. */

@@ -6,8 +6,9 @@ import type {
   AddPaymentVars,
   DeletePaymentVars,
   UpdatePaymentPeriodVars,
+  UpdatePaymentVars,
 } from '@/lib/mutationDefaults'
-import type { NewPayment, Payment } from '@/types/domain'
+import type { NewPayment, Payment, PaymentChanges } from '@/types/domain'
 
 /** Todos los pagos del usuario, de todas las personas. */
 export function usePayments(userId: string) {
@@ -56,6 +57,18 @@ export function useUpdatePaymentPeriod(userId: string) {
     ...mutation,
     updatePaymentPeriod: (id: string, periodId: string | null) =>
       mutation.mutateAsync({ userId, id, periodId }),
+  }
+}
+
+export function useUpdatePayment(userId: string) {
+  const mutation = useMutation<Payment, Error, UpdatePaymentVars>({
+    mutationKey: mutationKeys.updatePayment,
+  })
+
+  return {
+    ...mutation,
+    updatePayment: (id: string, changes: PaymentChanges) =>
+      mutation.mutateAsync({ userId, id, changes }),
   }
 }
 

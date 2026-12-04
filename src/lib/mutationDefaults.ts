@@ -8,7 +8,12 @@
  * un componente, el cambio hecho sin conexion se perderia.
  */
 
-import { deletePayment, insertPayment, updatePaymentPeriod } from '@/features/payments/api'
+import {
+  deletePayment,
+  insertPayment,
+  updatePayment,
+  updatePaymentPeriod,
+} from '@/features/payments/api'
 import { deletePerson, insertPerson, updatePerson } from '@/features/people/api'
 import { deletePeriod, insertPeriods, updatePeriod } from '@/features/periods/api'
 import { queryClient } from './queryClient'
@@ -18,6 +23,7 @@ import type {
   NewPerson,
   NewPeriod,
   Payment,
+  PaymentChanges,
   Person,
   PeriodDefinition,
 } from '@/types/domain'
@@ -73,6 +79,12 @@ export interface UpdatePaymentPeriodVars {
   periodId: string | null
 }
 
+export interface UpdatePaymentVars {
+  userId: string
+  id: string
+  changes: PaymentChanges
+}
+
 export interface DeletePaymentVars {
   userId: string
   id: string
@@ -122,6 +134,8 @@ export function registerMutationDefaults(): void {
                   ? { defaultTargetAmount: changes.defaultTargetAmount ?? null }
                   : {}),
                 ...(changes.archived !== undefined ? { archived: changes.archived } : {}),
+                ...(changes.autoPeriod !== undefined ? { autoPeriod: changes.autoPeriod } : {}),
+                ...(changes.phone !== undefined ? { phone: changes.phone?.trim() || null } : {}),
               }
             : person,
         ),
@@ -134,7 +148,11 @@ export function registerMutationDefaults(): void {
       if (previous) queryClient.setQueryData(queryKeys.people(userId), previous)
     },
 
-    onSettled: (_d, _e, { userId }: UpdatePersonVars) => invalidatePeople(userId),
+    onSettled: (_d, _e, { userId }: UpdatePersonVars) => {
+      invalidatePeople(userId)
+      // Cambiar el valor mensual ajusta en la base los periodos automaticos sin pagos.
+      invalidatePeriods(userId)
+    },
   })
 
   queryClient.setMutationDefaults(mutationKeys.deletePerson, {
@@ -304,6 +322,37 @@ export function registerMutationDefaults(): void {
     },
 
     onSettled: (_d, _e, { userId }: UpdatePaymentPeriodVars) => invalidatePayments(userId),
+  })
+
+  queryClient.setMutationDefaults(mutationKeys.updatePayment, {
+    mutationFn: ({ userId, id, changes }: UpdatePaymentVars) => updatePayment(userId, id, changes),
+
+    onMutate: async ({ userId, id, changes }: UpdatePaymentVars) => {
+      const key = queryKeys.payments(userId)
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Payment[]>(key)
+      queryClient.setQueryData<Payment[]>(
+        key,
+        (previous ?? []).map((payment) =>
+          payment.id === id
+            ? {
+                ...payment,
+                ...(changes.paidOn !== undefined ? { paidOn: changes.paidOn } : {}),
+                ...(changes.amount !== undefined ? { amount: changes.amount } : {}),
+                ...(changes.note !== undefined ? { note: changes.note?.trim() || null } : {}),
+              }
+            : payment,
+        ),
+      )
+      return { previous }
+    },
+
+    onError: (_e, { userId }: UpdatePaymentVars, context) => {
+      const previous = snapshotOf<Payment[]>(context)
+      if (previous) queryClient.setQueryData(queryKeys.payments(userId), previous)
+    },
+
+    onSettled: (_d, _e, { userId }: UpdatePaymentVars) => invalidatePayments(userId),
   })
 
   queryClient.setMutationDefaults(mutationKeys.deletePayment, {

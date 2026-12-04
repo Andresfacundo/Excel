@@ -11,6 +11,8 @@ interface CommonProps {
   /** Muestra "usados/maximo" para campos con limite de caracteres. */
   maxLength?: number
   showCounter?: boolean
+  /** Oculta la etiqueta a la vista sin quitarla de los lectores de pantalla. */
+  hideLabel?: boolean
 }
 
 type TextAreaProps = CommonProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'>
@@ -27,6 +29,7 @@ export function TextField({
   error,
   help,
   showCounter = false,
+  hideLabel = false,
   prefix,
   inputRef,
   className,
@@ -53,7 +56,7 @@ export function TextField({
 
   return (
     <div>
-      <label className={styles.label} htmlFor={id}>
+      <label className={cx(styles.label, hideLabel && 'visually-hidden')} htmlFor={id}>
         {label}
         {showCounter && max !== undefined && (
           <span className={cx(styles.counter, length > max && styles.counterOver)}>

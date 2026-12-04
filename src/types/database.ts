@@ -17,34 +17,40 @@ export type Database = {
       people: {
         Row: {
           archived: boolean
+          auto_period: boolean
           concept: string | null
           created_at: string
           default_target_amount: number | null
           id: string
           name: string
           notes: string | null
+          phone: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           archived?: boolean
+          auto_period?: boolean
           concept?: string | null
           created_at?: string
           default_target_amount?: number | null
           id?: string
           name: string
           notes?: string | null
+          phone?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           archived?: boolean
+          auto_period?: boolean
           concept?: string | null
           created_at?: string
           default_target_amount?: number | null
           id?: string
           name?: string
           notes?: string | null
+          phone?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -126,6 +132,7 @@ export type Database = {
       }
       periods: {
         Row: {
+          auto_generated: boolean
           created_at: string
           end_date: string
           id: string
@@ -137,6 +144,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          auto_generated?: boolean
           created_at?: string
           end_date: string
           id?: string
@@ -148,6 +156,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          auto_generated?: boolean
           created_at?: string
           end_date?: string
           id?: string
@@ -219,12 +228,70 @@ export type Database = {
           },
         ]
       }
+      period_automation: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          fallback_amount: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          fallback_amount?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          fallback_amount?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      period_automation_runs: {
+        Row: {
+          created_at: string
+          created_count: number
+          details: Json
+          id: string
+          run_on: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_count: number
+          details?: Json
+          id?: string
+          run_on: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_count?: number
+          details?: Json
+          id?: string
+          run_on?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      apply_annual_adjustment: {
+        Args: { p_include_future?: boolean; p_percent: number }
+        Returns: Json
+      }
+      run_my_monthly_periods: { Args: { p_source?: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
@@ -328,4 +395,6 @@ export type PersonRow = Database['public']['Tables']['people']['Row']
 export type PeriodRow = Database['public']['Tables']['periods']['Row']
 export type PaymentRow = Database['public']['Tables']['payments']['Row']
 export type ReceiptRow = Database['public']['Tables']['receipts']['Row']
+export type PeriodAutomationRow = Database['public']['Tables']['period_automation']['Row']
+export type PeriodAutomationRunRow = Database['public']['Tables']['period_automation_runs']['Row']
 export type IssuerSettingsRow = Database['public']['Tables']['issuer_settings']['Row']

@@ -55,6 +55,39 @@ las fechas vienen precargadas justo donde termino el ultimo.
 Borrar un periodo **no borra sus pagos**: quedan sin asignar. Eso lo garantiza la
 clave foranea (`on delete set null (period_id)`), no el cliente.
 
+### Periodos que se crean solos
+
+El dia 1 de cada mes, a las 00:05 hora de Colombia, la base crea el periodo del
+mes de cada persona activa que tenga la creacion automatica encendida. No
+depende de abrir la app: la hace una tarea de `pg_cron`
+(`generar-periodos-mensuales`, todos los dias a las 05:05 UTC).
+
+- **El valor** es el *valor mensual* de la persona (`people.default_target_amount`).
+  Si no lo tiene, se usa el *valor de respaldo* (`period_automation.fallback_amount`).
+  Ambos se editan en la pestana **Automatico**, junto con un interruptor general
+  y uno por persona. Como el valor cambia cada anio, ahi mismo esta el **ajuste de
+  anio nuevo**: sube todos los valores un porcentaje (redondeado al millar) y,
+  si se quiere, tambien los periodos futuros ya creados.
+- **Solo continua una serie.** Si la persona no tiene ningun periodo, no se
+  inventa el primero. La serie sigue en el primer dia de cada mes.
+- **Es idempotente.** Correrla dos veces no duplica nada y nunca crea un periodo
+  que se cruce con otro. Como corre todos los dias, tambien repara lo que haya
+  quedado sin crear; recupera hasta 6 meses hacia atras, para que una serie
+  terminada hace anios no reviva deudas viejas.
+- **El valor siempre manda.** Si cambias el valor mensual de alguien (o el de
+  respaldo), los periodos creados solos que siguen abiertos y no tienen pagos se
+  ajustan al valor nuevo (`20261204140000_sync_auto_periods_with_value.sql`). Los
+  hechos a mano, los vencidos y los que ya recibieron pagos no se tocan.
+- **Se nota.** Los periodos creados solos llevan `auto_generated = true` y se ven
+  con un puntito en la tabla "Mes a mes". Cada vez que se crea algo queda en el
+  historial (`period_automation_runs`).
+- Al abrir la app se pide una vez la misma tarea (`run_my_monthly_periods`), por si
+  la de las 00:05 no alcanzo a correr. En **Automatico** tambien hay un boton
+  para crearlos ya.
+
+La logica vive en `supabase/migrations/20261204120000_auto_monthly_periods.sql`
+y `20261204130000_period_auto_generated.sql`.
+
 ---
 
 ## Como se reparte el dinero
@@ -123,12 +156,44 @@ Detalles de implementacion que valen la pena:
 
 ## La pantalla
 
-Cada persona tiene un resumen fijo arriba —pagado, objetivo, avance y lo
-vencido— y debajo cuatro pestanas: **Pagos**, **Periodos**, **PDF** y
-**Ajustes**. El resumen no entra en las pestanas a proposito: responde a "como
-va esta persona", que es lo que se pregunta siempre, sin importar en que se este
-trabajando. Las pestanas llevan su contador, y el de Periodos se pone rojo
-cuando hay periodos vencidos.
+Abajo hay una barra con cinco lugares: **Inicio**, **Personas**, el boton **+**
+(anotar un pago, desde cualquier pantalla), **Informes** y **Automatico**.
+
+- **Inicio** abre con cuanto llevas recibido y la tabla **Mes a mes**: una fila
+  por persona y una columna por mes (dos atras, el actual y tres adelante).
+  Cada celda dice de un vistazo si esta pagada, parcial, vencida o por venir, y
+  un toque en ella abre el pago de esa persona y ese mes con lo que falta ya
+  escrito. En una celda vacia ofrece crear el periodo.
+- **Personas** es la lista con filtros y buscador, y desde ahi se crean y se
+  entra a cada una.
+- **Informes** genera el PDF: el estado de cuenta de una persona (todo, este
+  anio o los ultimos 3 meses, con o sin comprobantes anexos) o el resumen del
+  mes de todas, con vista previa y los datos del encabezado.
+- **Automatico** reune la creacion de periodos del dia 1 (ver mas arriba).
+
+La ficha de cada persona es **una sola vista**: arriba, cuanto debe y tres
+acciones fijas (**Anotar pago**, **Cobrar**, **PDF**); debajo, su cuenta mes por
+mes, donde cada mes es una tarjeta que se abre y muestra sus pagos adentro. Se
+abren solos los meses vencidos y el mes en curso. Los ajustes viven detras del
+engranaje de la cabecera.
+
+- **Un pago** se toca para abrir su hoja: moverlo a otro mes, editar monto, fecha y
+  nota (cada campo se guarda solo al salir de el), ver o agregar comprobantes y
+  eliminarlo. Eliminar no pregunta "¿seguro?": el pago desaparece de la pantalla y
+  durante 6 segundos un aviso ofrece **Deshacer**. El borrado real espera ese
+  tiempo porque un pago eliminado arrastra sus comprobantes por cascada.
+- **Un mes** abre su detalle: objetivo, cubierto y falta, de donde sale lo cubierto,
+  editarlo y eliminarlo. **Agregar mes** crea el siguiente en un toque con el valor
+  mensual de la persona, varios meses seguidos, o uno con fechas a mano.
+- **Cobrar** arma un mensaje con lo que esta vencido, para copiar o abrir en WhatsApp
+  con el telefono de la persona (un celular de 10 digitos se completa con el 57).
+- **Ajustes**: los datos (nombre, concepto, telefono, notas) se tocan y se editan de
+  uno en uno; el cobro automatico de esa persona (interruptor y valor mensual);
+  archivar; y, cerrada al fondo, la zona de peligro para eliminarla.
+
+El boton de la cabecera cambia entre tema claro y oscuro. La app siempre abre en
+claro, aunque el sistema este en oscuro; solo cambia cuando tocas el boton, y se
+guarda tu eleccion.
 
 Los montos se escriben con separacion de miles en vivo: se teclea `2508000` y el
 campo muestra `$ 2.508.000`. Por dentro nada cambia —el formulario sigue

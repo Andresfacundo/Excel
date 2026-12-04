@@ -39,9 +39,26 @@ interface PaymentFormProps {
   /** Periodos ya calculados, para sugerir cuanto falta en el elegido. */
   periods: Period[]
   definitions: PeriodDefinition[]
+  /** Periodo preseleccionado (por ejemplo, la celda que se toco en el "Mes a mes"). */
+  initialPeriodId?: string | null
+  /** Monto precargado, normalmente lo que falta del periodo. */
+  initialAmount?: number
+  /** Sin tarjeta alrededor: para usarlo dentro de una hoja. */
+  bare?: boolean
+  /** Se llama despues de guardar el pago. */
+  onDone?: () => void
 }
 
-export function PaymentForm({ userId, person, periods, definitions }: PaymentFormProps) {
+export function PaymentForm({
+  userId,
+  person,
+  periods,
+  definitions,
+  initialPeriodId,
+  initialAmount,
+  bare = false,
+  onDone,
+}: PaymentFormProps) {
   const { addPayment } = useAddPayment(userId)
   const { uploadReceipts } = useUploadReceipts(userId)
 
@@ -92,9 +109,12 @@ export function PaymentForm({ userId, person, periods, definitions }: PaymentFor
   const form = useForm<Values>({
     initialValues: {
       paidOn: today,
-      amount: '',
+      amount: initialAmount && initialAmount > 0 ? String(Math.round(initialAmount)) : '',
       note: '',
-      periodId: toSelectValue(periodForDate(definitions, today)?.id ?? null),
+      periodId:
+        initialPeriodId !== undefined
+          ? toSelectValue(initialPeriodId)
+          : toSelectValue(periodForDate(definitions, today)?.id ?? null),
     },
     validators,
     onSubmit: async (values) => {
@@ -124,11 +144,12 @@ export function PaymentForm({ userId, person, periods, definitions }: PaymentFor
 
       clearFiles()
       form.reset({ amount: '', note: '' })
+      onDone?.()
     },
   })
 
   // Mientras el usuario no elija periodo a mano, el periodo sigue a la fecha.
-  const periodTouched = useRef(false)
+  const periodTouched = useRef(initialPeriodId !== undefined)
   const { paidOn } = form.values
   const { setValue } = form
 
@@ -172,32 +193,18 @@ export function PaymentForm({ userId, person, periods, definitions }: PaymentFor
     periods.length > 0 && form.values.paidOn !== '' && periodForDate(definitions, paidOn) === null
 
   if (periods.length === 0) {
-    return (
-      <Card title="Registrar pago">
-        <Alert tone="info">
-          Primero crea al menos un periodo. Igual puedes registrar pagos sin asignar, pero no habra
-          contra que compararlos.
-        </Alert>
-      </Card>
+    const empty = (
+      <Alert tone="info">
+        Primero crea al menos un periodo. Igual puedes registrar pagos sin asignar, pero no habra
+        contra que compararlos.
+      </Alert>
     )
+    return bare ? empty : <Card title="Registrar pago">{empty}</Card>
   }
 
-  return (
-    <Card title="Registrar pago">
+  const formBody = (
+    <>
       <form onSubmit={(event) => void form.handleSubmit(event)} noValidate>
-        <TextField
-          label="Fecha del pago"
-          type="date"
-          min={LIMITS.minDate}
-          max={today}
-          help={
-            dateOutsideAnyPeriod
-              ? 'Esa fecha no cae dentro de ningun periodo. Elige a cual abonarlo.'
-              : undefined
-          }
-          {...form.fieldProps('paidOn')}
-        />
-
         <Select
           label="Abonar al periodo"
           options={options}
@@ -226,6 +233,19 @@ export function PaymentForm({ userId, person, periods, definitions }: PaymentFor
             ))}
           </div>
         )}
+
+        <TextField
+          label="Fecha del pago"
+          type="date"
+          min={LIMITS.minDate}
+          max={today}
+          help={
+            dateOutsideAnyPeriod
+              ? 'Esa fecha no cae dentro de ningun periodo. Elige a cual abonarlo.'
+              : undefined
+          }
+          {...form.fieldProps('paidOn')}
+        />
 
         <TextField
           label="Nota (opcional)"
@@ -281,6 +301,8 @@ export function PaymentForm({ userId, person, periods, definitions }: PaymentFor
         {form.submitError && <Alert tone="error">{form.submitError}</Alert>}
         {uploadWarning && <Alert tone="warning">{uploadWarning}</Alert>}
       </form>
-    </Card>
+    </>
   )
+
+  return bare ? formBody : <Card title="Registrar pago">{formBody}</Card>
 }

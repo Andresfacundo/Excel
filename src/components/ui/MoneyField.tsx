@@ -16,6 +16,7 @@ interface MoneyFieldProps {
   placeholder?: string
   disabled?: boolean
   autoFocus?: boolean
+  hideLabel?: boolean
 }
 
 /**
@@ -40,6 +41,7 @@ export function MoneyField({
   placeholder,
   disabled,
   autoFocus,
+  hideLabel,
 }: MoneyFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
@@ -79,6 +81,7 @@ export function MoneyField({
       placeholder={placeholder === undefined ? undefined : maskAmount(placeholder)}
       disabled={disabled}
       autoFocus={autoFocus}
+      {...(hideLabel ? { hideLabel } : {})}
     />
   )
 }

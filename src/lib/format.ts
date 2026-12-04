@@ -62,3 +62,18 @@ export function todayIso(): string {
   const offsetMs = now.getTimezoneOffset() * 60_000
   return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10)
 }
+
+/**
+ * Monto en pocas letras para celdas chicas: `800k`, `1,2M`, `2M`.
+ * Redondea; no sirve para mostrar el valor exacto, solo para comparar de un vistazo.
+ */
+export function compactMoney(value: number): string {
+  const abs = Math.abs(Math.round(value))
+  const sign = value < 0 ? '-' : ''
+  if (abs >= 1_000_000) {
+    const millions = Math.round(abs / 100_000) / 10
+    return `${sign}${String(millions).replace('.', ',')}M`
+  }
+  if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}k`
+  return `${sign}${abs}`
+}

@@ -6,6 +6,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider'
 import { persister, queryClient } from '@/lib/queryClient'
 import { registerMutationDefaults } from '@/lib/mutationDefaults'
 import { App } from '@/app/App'
+import '@fontsource-variable/onest'
 import '@/styles/global.css'
 
 // Las mutaciones deben estar registradas antes de rehidratar la cache, para que

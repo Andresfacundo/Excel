@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a73e8" />
+    <meta name="theme-color" content="#fdf0e6" />
     <meta name="description" content="Control de pagos por persona y periodo: abonos, atrasos y comprobantes de pago" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -11,6 +11,14 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/icon.svg" />
     <title>Seguimiento de Pagos</title>
+    <script>
+      // Aplica el tema elegido antes de pintar, para que no parpadee el claro al abrir en oscuro.
+      // Sin eleccion guardada la app es clara, aunque el sistema este en oscuro.
+      try {
+        var theme = localStorage.getItem('seguimiento-pagos-tema')
+        if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme)
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

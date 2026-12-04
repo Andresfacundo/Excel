@@ -27,3 +27,154 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* ------------------------------------------------ Controles del informe --- */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  background: var(--border-soft);
+  border-radius: 999px;
+}
+
+.segButton {
+  min-height: 44px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s var(--ease);
+}
+
+.segButton[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.rangeChip {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-soft);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.rangeChip[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.caption {
+  margin: 18px 4px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------ Vista previa ------ */
+/* El papel no cambia con el tema: un PDF impreso siempre es blanco con tinta oscura. */
+.paper {
+  display: grid;
+  gap: 10px;
+  padding: 18px 16px;
+  font-size: 12px;
+  color: #2a1b22;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+}
+
+.paperHead {
+  display: grid;
+  gap: 1px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #2a1b22;
+}
+
+.paperHead strong {
+  font-size: 14px;
+}
+
+.paperHead span,
+.paperSub {
+  color: #6d5864;
+}
+
+.paperTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.paperSub {
+  margin: -6px 0 0;
+}
+
+.paperTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.paperTable th {
+  padding: 4px 3px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #6d5864;
+  border-bottom: 1px solid #e6d8d0;
+}
+
+.paperTable td {
+  padding: 5px 3px;
+  border-bottom: 1px solid #f3ebe5;
+}
+
+.paperTable th:not(:first-child),
+.paperTable td:not(:first-child) {
+  text-align: right;
+}
+
+.neg {
+  font-weight: 700;
+  color: #b3202f;
+}
+
+.paperTotals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #2a1b22;
+}
+
+.paperTotals b {
+  display: block;
+  font-size: 14px;
+}
+
+.paperAnnex {
+  margin: 0;
+  font-weight: 800;
+}

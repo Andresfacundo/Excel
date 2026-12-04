@@ -12,15 +12,22 @@
   color: inherit;
   text-decoration: none;
   background: var(--card);
-  border: 1px solid #eef0f4;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  transition:
+    transform 0.15s var(--ease),
+    border-color 0.15s;
 }
 
-.item:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
+.item:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  }
 }
 
 .itemArchived {
@@ -36,12 +43,12 @@
 }
 
 .itemName {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
 }
 
 .itemConcept {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -49,7 +56,8 @@
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .itemPaid {
@@ -81,9 +89,8 @@
   padding: 10px 12px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #1f4f8f;
-  background: #eff4fe;
-  border: 1px solid #d8e4fb;
+  color: var(--primary-ink);
+  background: var(--primary-soft);
   border-radius: var(--radius-sm);
 }
 
@@ -106,14 +113,15 @@
   margin: 14px 0;
   padding: 16px;
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 
 .summary {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--primary-dark);
+  color: var(--text);
   cursor: pointer;
   list-style: none;
 }
@@ -189,8 +197,8 @@
   align-items: center;
   gap: 6px;
   flex: none;
-  padding: 8px 11px 8px 13px;
-  font-size: 12.5px;
+  padding: 7px 12px 7px 13px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--text-soft);
@@ -198,10 +206,19 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.12s var(--ease);
+}
+
+.chip:active {
+  transform: scale(0.97);
 }
 
 .chipActive {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--primary);
   border-color: var(--primary);
 }
@@ -211,15 +228,122 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  background: #eef0f4;
-  border-radius: 999px;
+  background: transparent;
+  padding: 0;
 }
 
 .chipActive .chipCount {
-  color: var(--primary-dark);
-  background: #fff;
+  color: var(--on-primary);
+  opacity: 0.8;
 }
 
 .search {
   margin-top: 12px;
+}
+
+/* ---------------------------------------------------------- Caritas ----- */
+.bubbles {
+  display: flex;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 4px 4px 6px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.bubbles::-webkit-scrollbar {
+  display: none;
+}
+
+.bubble {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 62px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.bubbleAvatar {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary-ink);
+  background: var(--primary-soft);
+  border-radius: 50%;
+  transition: transform 0.15s var(--spring);
+}
+
+.bubble:active .bubbleAvatar {
+  transform: scale(0.94);
+}
+
+.ringLate {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--danger);
+}
+
+.ringOk {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--success);
+}
+
+.bubbleName {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.autoNote {
+  display: block;
+  margin: 14px 0;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  text-decoration: none;
+  background: var(--primary-soft);
+  border-radius: 20px;
+}
+
+.actionRow {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actionRow > button {
+  margin-top: 0;
+}
+
+.pdfLink {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-ink);
+  text-decoration: none;
+  background: var(--primary-soft);
+  border-radius: 999px;
+}
+
+.autoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.autoRow input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--primary);
 }
